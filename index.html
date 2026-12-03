@@ -1,118 +1,328 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#176b45">
 <meta name="description" content="Çevrimdışı sayaç takip uygulaması">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Sayaç Takip</title>
 <style>
-:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#183329;background:#f2f6f3;font-synthesis:none}
 *{box-sizing:border-box}
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#183329;background:#f2f6f3}
 body{margin:0;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);max-width:900px;margin-inline:auto}
 .top{background:#176b45;color:white;margin:0 -12px 14px;padding:22px 16px 18px;border-radius:0 0 20px 20px}
-.top h1{font-size:23px;margin:0 0 5px}.top p{margin:0;font-size:13px;opacity:.88}
+.top h1{font-size:23px;margin:0 0 5px}
+.top p{margin:0;font-size:13px;opacity:.88}
 .panel{background:white;border-radius:16px;padding:12px;box-shadow:0 3px 14px #1232;margin-bottom:12px}
-.table-wrap{overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch}
-table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:14px;table-layout:fixed}
-th,td{padding:9px 7px;text-align:center;border-bottom:1px solid #e7eee9;min-width:112px;white-space:nowrap}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.field label{display:block;font-size:12px;font-weight:750;color:#426052;margin-bottom:6px}
+.top-input{width:100%;min-width:0;padding:12px 5px;border:1px solid #c9d9cf;border-radius:9px;background:#fff9df;text-align:center;font:700 17px system-ui;color:#26382e}
+.result{background:#edf7f0;color:#176b45;font-weight:800;min-height:45px;display:flex;align-items:center;justify-content:center;border-radius:9px;padding:8px 3px;overflow-wrap:anywhere}
+.red{color:#c62828!important;background:#fff0f0!important}
+.table-wrap{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;font-size:14px}
+th,td{padding:9px 6px;text-align:center;border-bottom:1px solid #e7eee9;min-width:112px}
 th{font-size:12px;color:#426052;background:#f4f8f5}
-th:first-child,td:first-child{text-align:left;font-weight:650;min-width:145px;width:145px;white-space:normal}
+th:first-child,td:first-child{text-align:left;font-weight:650;min-width:145px}
 thead tr:first-child th{background:#e7f2eb;color:#176b45;font-weight:750}
-thead tr:nth-child(2) th{background:#f4f8f5}
-.entry{display:block;width:100%;min-width:96px;padding:10px 4px;border:1px solid #c9d9cf;border-radius:9px;background:#fff9df;text-align:center;font:600 15px system-ui;color:#26382e;outline:none}
-.entry:focus{border-color:#16804e;box-shadow:0 0 0 3px #16804e22}
-.calc{font-weight:750;color:#176b45;background:#edf7f0;font-variant-numeric:tabular-nums}
+.entry{width:100%;min-width:100px;padding:10px 4px;border:1px solid #c9d9cf;border-radius:9px;background:#fff9df;text-align:center;font:600 15px system-ui;color:#26382e;outline:none}
+.entry:focus,.top-input:focus{border-color:#16804e;box-shadow:0 0 0 3px #16804e22}
+.calc{font-weight:750;color:#176b45;background:#edf7f0;min-width:112px}
 .sumrow td{background:#e7f2eb;font-weight:800}
+.sumrow .red{background:#fff0f0!important}
 .muted{font-size:12px;color:#60766a;line-height:1.5;margin:10px 2px 2px}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .btn{border:0;border-radius:11px;padding:12px 15px;font:650 14px system-ui;cursor:pointer}
-.primary{background:#176b45;color:white}.secondary{background:#e7f2eb;color:#176b45}.danger{background:#fff0ed;color:#a33d2e}
+.primary{background:#176b45;color:white}
+.secondary{background:#e7f2eb;color:#176b45}
 .status{font-size:12px;color:#527363;margin:8px 2px 0;min-height:17px}
 .foot{text-align:center;color:#71847a;font-size:11px;padding:6px 0 18px}
+@media(max-width:480px){.fields{gap:6px}.field label{font-size:10px}.top-input{font-size:15px;padding:11px 2px}}
 </style>
 </head>
 <body>
-<header class="top"><h1>Sayaç Takip</h1><p>Değerleri girin; toplam ve yüzde otomatik hesaplansın.</p></header>
+
+<header class="top">
+<h1>Sayaç Takip</h1>
+<p>Değerleri girin; toplam ve yüzdeler otomatik hesaplansın.</p>
+</header>
+
+<section class="panel">
+<div class="fields">
+<div class="field">
+<label for="damla">DAMLA KESİMİ</label>
+<input class="top-input" id="damla" type="text" inputmode="numeric" maxlength="6" placeholder="0">
+</div>
+<div class="field">
+<label for="imalat">İMALAT GİRİŞİ</label>
+<input class="top-input" id="imalat" type="text" inputmode="numeric" maxlength="7" placeholder="0">
+</div>
+<div class="field">
+<label>İMALAT GİRİŞ %</label>
+<div class="result red" id="imalatPct">—</div>
+</div>
+</div>
+</section>
+
 <section class="panel">
 <div class="table-wrap">
 <table aria-label="Sayaç takip tablosu">
 <thead>
-<tr><th></th><th colspan="2">DAMLA KESİMİ</th><th>İMALAT GİRİŞİ</th><th colspan="2">SONUÇ</th></tr>
-<tr><th>SAYAÇ / BÖLÜM</th><th>A</th><th>B</th><th>C</th><th>TOPLAM</th><th>%</th></tr>
+<tr>
+<th></th>
+<th colspan="2">DAMLA KESİMİ</th>
+<th>İMALAT GİRİŞİ</th>
+<th colspan="2">SONUÇ</th>
+</tr>
+<tr>
+<th>SAYAÇ / BÖLÜM</th>
+<th>A</th><th>B</th><th>C</th><th>TOPLAM</th><th>%</th>
+</tr>
 </thead>
 <tbody id="rows"></tbody>
 </table>
 </div>
-<p class="muted">Krem renkli alanlara veri girin. Yeşil alanlar otomatik hesaplanır.<br>TOPLAM = A + B + C &nbsp; | &nbsp; % = TOPLAM ÷ (A + B) × 100</p>
+<p class="muted">
+Krem renkli alanlara veri girin. Yeşil alanlar otomatik hesaplanır.<br>
+TOPLAM = A + B + C &nbsp; | &nbsp; % = TOPLAM ÷ (DAMLA KESİMİ ÷ 100)
+</p>
 </section>
+
 <section class="panel">
-<div class="actions"><button class="btn primary" id="export">Tabloyu dışa aktar</button><button class="btn secondary" id="clear">Değerleri temizle</button></div>
+<div class="actions">
+<button class="btn primary" id="export">Tabloyu dışa aktar</button>
+<button class="btn secondary" id="clear">Değerleri temizle</button>
+</div>
 <div class="status" id="status" aria-live="polite">Veriler bu telefonda otomatik saklanır.</div>
 </section>
+
 <div class="foot">Çevrimdışı çalışır · Veriler yalnızca bu cihazda saklanır</div>
+
 <script>
-const names=['Rowsort Çıkış','Evo12','Evo5','Smart','MNR','Ham Toplama','Toplama Masası','Çıkış Sayacı'];
+const names=[
+'Rowsort Çıkış',
+'Evo12',
+'Evo5',
+'Smart',
+'MNR',
+'Ham Toplama',
+'Toplama Masası',
+'Çıkış Sayacı'
+];
+
 const editable=[0,1,2,3,4,6,7];
-const key='sayacTakipDataV1';
+const key='sayacTakipDataV4';
+const topKey='sayacTakipTopDataV4';
+
 let data={};
-try{data=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){data={}}
+let topData={damla:'',imalat:''};
+
+try{
+data=JSON.parse(localStorage.getItem(key)||'{}');
+topData=JSON.parse(localStorage.getItem(topKey)||'{"damla":"","imalat":""}');
+}catch(e){
+data={};
+topData={damla:'',imalat:''};
+}
+
 const rows=document.getElementById('rows');
-function val(i,k){const n=Number(data[i]?.[k]??0);return Number.isFinite(n)?n:0}
-function fmt(n){return new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}).format(n)}
-function calc(i){const a=val(i,'A'),b=val(i,'B'),c=val(i,'C'),t=a+b+c;return {a,b,c,t,p:(a+b)===0?0:t/(a+b)*100}}
+const damlaInput=document.getElementById('damla');
+const imalatInput=document.getElementById('imalat');
+
+damlaInput.value=topData.damla||'';
+imalatInput.value=topData.imalat||'';
+
+function num(v){
+const n=Number(v);
+return Number.isFinite(n)?n:0;
+}
+
+function val(i,k){
+return num(data[i]?.[k]??0);
+}
+
+function fmt(n){
+return new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}).format(n);
+}
+
+function damla(){
+return num(topData.damla);
+}
+
+function percent(total){
+return damla()>0?fmt(total/(damla()/100))+'%':'—';
+}
+
+function save(){
+localStorage.setItem(key,JSON.stringify(data));
+localStorage.setItem(topKey,JSON.stringify(topData));
+document.getElementById('status').textContent='Kaydedildi · '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+}
+
+function calc(i){
+const a=val(i,'A');
+const b=val(i,'B');
+const c=val(i,'C');
+return {a,b,c,t:a+b+c};
+}
+
 function hamToplama(){
-  const parts=[1,2,3,4].map(calc);
-  const a=parts.reduce((s,x)=>s+x.a,0);
-  const b=parts.reduce((s,x)=>s+x.b,0);
-  const c=parts.reduce((s,x)=>s+x.c,0);
-  const t=parts.reduce((s,x)=>s+x.t,0);
-  return {a,b,c,t,p:(a+b)===0?0:t/(a+b)*100};
+let total=0;
+[1,2,3,4].forEach(i=>{
+total+=calc(i).t;
+});
+return total;
 }
-function rowValue(i){return i===5?hamToplama():calc(i)}
-function save(){localStorage.setItem(key,JSON.stringify(data));document.getElementById('status').textContent='Kaydedildi · '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
-function render(){
-  rows.innerHTML='';
-  names.forEach((name,i)=>{
-    const tr=document.createElement('tr');
-    if(i===5)tr.className='sumrow';
-    const label=document.createElement('td');label.textContent=name;tr.append(label);
-    ['A','B','C'].forEach(k=>{
-      const td=document.createElement('td');
-      if(i===5){td.className='calc';td.id=`v-${i}-${k}`}
-      else if(editable.includes(i)){
-        const inp=document.createElement('input');inp.className='entry';inp.type='number';inp.inputMode='numeric';inp.min='0';inp.step='1';inp.placeholder='0';inp.value=data[i]?.[k]??'';inp.setAttribute('aria-label',name+' '+k);
-        inp.addEventListener('input',()=>{data[i]??={};data[i][k]=inp.value;save();update()});td.append(inp);
-      }else{td.textContent='—'}
-      tr.append(td);
-    });
-    const total=document.createElement('td');total.className='calc';total.id=`v-${i}-t`;tr.append(total);
-    const pct=document.createElement('td');pct.className='calc';pct.id=`v-${i}-p`;tr.append(pct);
-    rows.append(tr);
-  });
-  update();
+
+function updateTopPercent(){
+const d=damla();
+const im=num(topData.imalat);
+document.getElementById('imalatPct').textContent=
+d>0&&topData.imalat!==''?percent(im):'—';
 }
+
 function update(){
-  names.forEach((_,i)=>{
-    const x=rowValue(i);
-    ['A','B','C'].forEach((k,j)=>{const el=document.getElementById(`v-${i}-${k}`);if(el)el.textContent=fmt([x.a,x.b,x.c][j])});
-    document.getElementById(`v-${i}-t`).textContent=fmt(x.t);
-    document.getElementById(`v-${i}-p`).textContent=fmt(x.p)+'%';
-  });
+names.forEach((name,i)=>{
+const totalEl=document.getElementById(v-${i}-t);
+const pctEl=document.getElementById(v-${i}-p);
+
+if(i===5){
+const total=hamToplama();
+totalEl.textContent=fmt(total);
+pctEl.textContent=percent(total);
+return;
 }
+
+const x=calc(i);
+totalEl.textContent=fmt(x.t);
+pctEl.textContent=percent(x.t);
+});
+updateTopPercent();
+}
+
+function render(){
+rows.innerHTML='';
+
+names.forEach((name,i)=>{
+const tr=document.createElement('tr');
+if(i===5)tr.className='sumrow';
+
+const label=document.createElement('td');
+label.textContent=name;
+tr.append(label);
+
+['A','B','C'].forEach(k=>{
+const td=document.createElement('td');
+
+if(i===5){
+td.textContent='';
+}else{
+const inp=document.createElement('input');
+inp.className='entry';
+inp.type='text';
+inp.inputMode='numeric';
+inp.maxLength=7;
+inp.placeholder='0';
+inp.value=data[i]?.[k]??'';
+inp.setAttribute('aria-label',name+' '+k);
+
+inp.addEventListener('input',()=>{
+inp.value=inp.value.replace(/\D/g,'').slice(0,7);
+data[i]??={};
+data[i][k]=inp.value;
+save();
+update();
+});
+
+td.append(inp);
+}
+tr.append(td);
+});
+
+const total=document.createElement('td');
+total.className='calc';
+total.id=v-${i}-t;
+tr.append(total);
+
+const pct=document.createElement('td');
+pct.className='calc';
+pct.id=v-${i}-p;
+
+if(i===5||i===7)pct.classList.add('red');
+
+tr.append(pct);
+rows.append(tr);
+});
+
+update();
+}
+
+damlaInput.addEventListener('input',()=>{
+damlaInput.value=damlaInput.value.replace(/\D/g,'').slice(0,6);
+topData.damla=damlaInput.value;
+save();
+update();
+});
+
+imalatInput.addEventListener('input',()=>{
+imalatInput.value=imalatInput.value.replace(/\D/g,'').slice(0,7);
+topData.imalat=imalatInput.value;
+save();
+updateTopPercent();
+});
+
 document.getElementById('clear').addEventListener('click',()=>{
-  if(!confirm('Girilen bütün değerler silinsin mi?'))return;
-  data={};save();render();document.getElementById('status').textContent='Tüm değerler temizlendi.';
-});
-document.getElementById('export').addEventListener('click',()=>{
-  const lines=[['Sayaç / Bölüm','A','B','C','Toplam','%']];
-  names.forEach((n,i)=>{const x=rowValue(i);lines.push([n,x.a,x.b,x.c,x.t,x.p.toFixed(2)+'%'])});
-  const csv='\ufeff'+lines.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\n');
-  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='sayac-takip.csv';a.click();URL.revokeObjectURL(url);
-});
+if(!confirm('Girilen bütün değerler silinsin mi?'))return;
+
+data={};
+topData={damla:'',imalat:''};
+damlaInput.value='';
+imalatInput.value='';
+save();
 render();
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+document.getElementById('status').textContent='Tüm değerler temizlendi.';
+});
+
+document.getElementById('export').addEventListener('click',()=>{
+const lines=[
+['Damla Kesimi',topData.damla],
+['İmalat Girişi',topData.imalat],
+['İmalat Girişi %',document.getElementById('imalatPct').textContent],
+[],
+['Sayaç / Bölüm','A','B','C','Toplam','%']
+];
+
+names.forEach((name,i)=>{
+if(i===5){
+const total=hamToplama();
+lines.push([name,'','','',total,percent(total)]);
+}else{
+const x=calc(i);
+lines.push([name,x.a,x.b,x.c,x.t,percent(x.t)]);
+}
+});
+
+const csv='\ufeff'+lines.map(r=>
+r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')
+).join('\n');
+
+const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;
+a.download='sayac-takip.csv';
+a.click();
+URL.revokeObjectURL(url);
+});
+
+render();
+
+if('serviceWorker' in navigator){
+window.addEventListener('load',()=>{
+navigator.serviceWorker.register('./sw.js').catch(()=>{});
+});
+}
 </script>
 </body>
 </html>
