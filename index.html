@@ -1,164 +1,118 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="manifest" href="manifest.json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#176b45">
+<meta name="description" content="Çevrimdışı sayaç takip uygulaması">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Sayaç Takip</title>
 <style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#183329;background:#f2f6f3;font-synthesis:none}
 *{box-sizing:border-box}
-body{font-family:Arial;margin:10px;background:#f4f4f4}
-h2{text-align:center}
-table{width:100%;border-collapse:collapse;table-layout:fixed;background:white}
-td,th{border:1px solid #222;text-align:center;padding:5px 3px;font-size:12px}
-.top,.heading{background:#eee;font-weight:bold}
-.top{height:65px}
-input{width:100%;min-width:0;height:42px;border:0;background:#fff2cc;text-align:center;font-size:16px;padding:2px}
-input:focus{outline:2px solid #087d5b}
-.data{height:58px}
-.data td:first-child{font-size:12px;font-weight:bold}
-.result{background:#d9ead3;font-size:15px}
-.devir td{height:55px;font-weight:bold}
-.devir input{height:45px}
-button{display:block;padding:11px 18px;margin:15px auto;background:#087d5b;color:white;border:0;border-radius:7px}
+body{margin:0;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);max-width:900px;margin-inline:auto}
+.top{background:#176b45;color:white;margin:0 -12px 14px;padding:22px 16px 18px;border-radius:0 0 20px 20px}
+.top h1{font-size:23px;margin:0 0 5px}.top p{margin:0;font-size:13px;opacity:.88}
+.panel{background:white;border-radius:16px;padding:12px;box-shadow:0 3px 14px #1232;margin-bottom:12px}
+.table-wrap{overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch}
+table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:14px;table-layout:fixed}
+th,td{padding:9px 7px;text-align:center;border-bottom:1px solid #e7eee9;min-width:112px;white-space:nowrap}
+th{font-size:12px;color:#426052;background:#f4f8f5}
+th:first-child,td:first-child{text-align:left;font-weight:650;min-width:145px;width:145px;white-space:normal}
+thead tr:first-child th{background:#e7f2eb;color:#176b45;font-weight:750}
+thead tr:nth-child(2) th{background:#f4f8f5}
+.entry{display:block;width:100%;min-width:96px;padding:10px 4px;border:1px solid #c9d9cf;border-radius:9px;background:#fff9df;text-align:center;font:600 15px system-ui;color:#26382e;outline:none}
+.entry:focus{border-color:#16804e;box-shadow:0 0 0 3px #16804e22}
+.calc{font-weight:750;color:#176b45;background:#edf7f0;font-variant-numeric:tabular-nums}
+.sumrow td{background:#e7f2eb;font-weight:800}
+.muted{font-size:12px;color:#60766a;line-height:1.5;margin:10px 2px 2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:11px;padding:12px 15px;font:650 14px system-ui;cursor:pointer}
+.primary{background:#176b45;color:white}.secondary{background:#e7f2eb;color:#176b45}.danger{background:#fff0ed;color:#a33d2e}
+.status{font-size:12px;color:#527363;margin:8px 2px 0;min-height:17px}
+.foot{text-align:center;color:#71847a;font-size:11px;padding:6px 0 18px}
 </style>
 </head>
 <body>
-
-<h2>SAYAÇLAR</h2>
-
-<table>
-<colgroup>
-<col style="width:24%">
-<col style="width:13%">
-<col style="width:13%">
-<col style="width:13%">
-<col style="width:19%">
-<col style="width:18%">
-</colgroup>
-
+<header class="top"><h1>Sayaç Takip</h1><p>Değerleri girin; toplam ve yüzde otomatik hesaplansın.</p></header>
+<section class="panel">
+<div class="table-wrap">
+<table aria-label="Sayaç takip tablosu">
 <thead>
-<tr class="top">
-<td>DAMLA KESİMİ</td>
-<td colspan="2"><input id="damla" type="number" inputmode="numeric" placeholder="6 hane"></td>
-<td>İMALAT GİRİŞİ</td>
-<td><input id="imalat" type="number" inputmode="numeric" placeholder="7 hane"></td>
-<td class="result" id="imalatYuzde"></td>
-</tr>
-
-<tr class="heading">
-<th>SAYAÇ / BÖLÜM</th>
-<th>A</th>
-<th>B</th>
-<th>C</th>
-<th>TOPLAM</th>
-<th>%</th>
-</tr>
+<tr><th></th><th colspan="2">DAMLA KESİMİ</th><th>İMALAT GİRİŞİ</th><th colspan="2">SONUÇ</th></tr>
+<tr><th>SAYAÇ / BÖLÜM</th><th>A</th><th>B</th><th>C</th><th>TOPLAM</th><th>%</th></tr>
 </thead>
-
 <tbody id="rows"></tbody>
-
-<tfoot>
-<tr class="devir">
-<td>DEVİR</td>
-<td colspan="5"><input id="devir" type="number" inputmode="numeric" placeholder="Devir değeri"></td>
-</tr>
-</tfoot>
 </table>
-
-<button onclick="clearAll()">GİRİŞLERİ TEMİZLE</button><script>
-var names=["Rowsort Çıkış","Evo12","Evo5","Smart","MNR","Ham Toplama","Toplama Masası","Çıkış Sayacı"];
-var body=document.getElementById("rows");
-
-names.forEach(function(name,i){
-var tr=document.createElement("tr");
-tr.className="data";
-tr.innerHTML=
-"<td>"+name+"</td>"+
-"<td><input type='number' inputmode='numeric' data-row='"+i+"' data-col='a'></td>"+
-"<td><input type='number' inputmode='numeric' data-row='"+i+"' data-col='b'></td>"+
-"<td><input type='number' inputmode='numeric' data-row='"+i+"' data-col='c'></td>"+
-"<td class='result' id='total"+i+"'>0</td>"+
-"<td class='result' id='percent"+i+"'></td>";
-body.appendChild(tr);
-});
-
-function save(){
-var data={};
-document.querySelectorAll("input").forEach(function(el){
-var key=el.id || el.dataset.row+"_"+el.dataset.col;
-data[key]=el.value;
-});
-localStorage.setItem("sayacData",JSON.stringify(data));
-}
-
-function calc(i){
-function val(c){
-return Number(document.querySelector("[data-row='"+i+"'][data-col='"+c+"']").value)||0;
-}
-var a=val("a"),b=val("b"),c=val("c");
-var total=a+b+c;
-document.getElementById("total"+i).textContent=total;
-
-var p=document.getElementById("percent"+i);
-if(i===0){
-var damla=Number(document.getElementById("damla").value)||0;
-p.textContent=damla===0?"":((total/damla)*100).toFixed(2)+"%";
-}else{
-p.textContent="";
-}
-save();
-}
-
-function calcImalatYuzde(){
-var damla=Number(document.getElementById("damla").value)||0;
-var imalat=Number(document.getElementById("imalat").value)||0;
-document.getElementById("imalatYuzde").textContent=
-damla===0?"":((imalat/damla)*100).toFixed(2)+"%";
-}
-function load(){
-var data=JSON.parse(localStorage.getItem("sayacData")||"{}");
-document.querySelectorAll("input").forEach(function(el){
-var key=el.id || el.dataset.row+"_"+el.dataset.col;
-if(data[key]!==undefined)el.value=data[key];
-});
-names.forEach(function(n,i){calc(i);});
-calcImalatYuzde();
-}
-
-document.querySelectorAll("input").forEach(function(el){
-el.addEventListener("input",function(){
-if(el.dataset.row!==undefined){
-calc(Number(el.dataset.row));
-}else{
-save();
-if(el.id==="damla"){
-calc(0);
-calcImalatYuzde();
-}
-if(el.id==="imalat")calcImalatYuzde();
-}
-});
-});
-
-function clearAll(){
-if(confirm("Bütün değerler silinsin mi?")){
-document.querySelectorAll("input").forEach(function(el){
-el.value="";
-});
-names.forEach(function(n,i){calc(i);});
-calcImalatYuzde();
-}
-}
-
-load();
-</script>
-
+</div>
+<p class="muted">Krem renkli alanlara veri girin. Yeşil alanlar otomatik hesaplanır.<br>TOPLAM = A + B + C &nbsp; | &nbsp; % = TOPLAM ÷ (A + B) × 100</p>
+</section>
+<section class="panel">
+<div class="actions"><button class="btn primary" id="export">Tabloyu dışa aktar</button><button class="btn secondary" id="clear">Değerleri temizle</button></div>
+<div class="status" id="status" aria-live="polite">Veriler bu telefonda otomatik saklanır.</div>
+</section>
+<div class="foot">Çevrimdışı çalışır · Veriler yalnızca bu cihazda saklanır</div>
 <script>
-if("serviceWorker" in navigator){
-navigator.serviceWorker.register("./sw.js");
+const names=['Rowsort Çıkış','Evo12','Evo5','Smart','MNR','Ham Toplama','Toplama Masası','Çıkış Sayacı'];
+const editable=[0,1,2,3,4,6,7];
+const key='sayacTakipDataV1';
+let data={};
+try{data=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){data={}}
+const rows=document.getElementById('rows');
+function val(i,k){const n=Number(data[i]?.[k]??0);return Number.isFinite(n)?n:0}
+function fmt(n){return new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}).format(n)}
+function calc(i){const a=val(i,'A'),b=val(i,'B'),c=val(i,'C'),t=a+b+c;return {a,b,c,t,p:(a+b)===0?0:t/(a+b)*100}}
+function hamToplama(){
+  const parts=[1,2,3,4].map(calc);
+  const a=parts.reduce((s,x)=>s+x.a,0);
+  const b=parts.reduce((s,x)=>s+x.b,0);
+  const c=parts.reduce((s,x)=>s+x.c,0);
+  const t=parts.reduce((s,x)=>s+x.t,0);
+  return {a,b,c,t,p:(a+b)===0?0:t/(a+b)*100};
 }
+function rowValue(i){return i===5?hamToplama():calc(i)}
+function save(){localStorage.setItem(key,JSON.stringify(data));document.getElementById('status').textContent='Kaydedildi · '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
+function render(){
+  rows.innerHTML='';
+  names.forEach((name,i)=>{
+    const tr=document.createElement('tr');
+    if(i===5)tr.className='sumrow';
+    const label=document.createElement('td');label.textContent=name;tr.append(label);
+    ['A','B','C'].forEach(k=>{
+      const td=document.createElement('td');
+      if(i===5){td.className='calc';td.id=`v-${i}-${k}`}
+      else if(editable.includes(i)){
+        const inp=document.createElement('input');inp.className='entry';inp.type='number';inp.inputMode='numeric';inp.min='0';inp.step='1';inp.placeholder='0';inp.value=data[i]?.[k]??'';inp.setAttribute('aria-label',name+' '+k);
+        inp.addEventListener('input',()=>{data[i]??={};data[i][k]=inp.value;save();update()});td.append(inp);
+      }else{td.textContent='—'}
+      tr.append(td);
+    });
+    const total=document.createElement('td');total.className='calc';total.id=`v-${i}-t`;tr.append(total);
+    const pct=document.createElement('td');pct.className='calc';pct.id=`v-${i}-p`;tr.append(pct);
+    rows.append(tr);
+  });
+  update();
+}
+function update(){
+  names.forEach((_,i)=>{
+    const x=rowValue(i);
+    ['A','B','C'].forEach((k,j)=>{const el=document.getElementById(`v-${i}-${k}`);if(el)el.textContent=fmt([x.a,x.b,x.c][j])});
+    document.getElementById(`v-${i}-t`).textContent=fmt(x.t);
+    document.getElementById(`v-${i}-p`).textContent=fmt(x.p)+'%';
+  });
+}
+document.getElementById('clear').addEventListener('click',()=>{
+  if(!confirm('Girilen bütün değerler silinsin mi?'))return;
+  data={};save();render();document.getElementById('status').textContent='Tüm değerler temizlendi.';
+});
+document.getElementById('export').addEventListener('click',()=>{
+  const lines=[['Sayaç / Bölüm','A','B','C','Toplam','%']];
+  names.forEach((n,i)=>{const x=rowValue(i);lines.push([n,x.a,x.b,x.c,x.t,x.p.toFixed(2)+'%'])});
+  const csv='\ufeff'+lines.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='sayac-takip.csv';a.click();URL.revokeObjectURL(url);
+});
+render();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
-
 </body>
 </html>
